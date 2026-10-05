@@ -1,5 +1,5 @@
-import { Placeholder } from '@/components/Placeholder'
+import { NoticesScreen } from '@/features/notices/NoticesScreen'
 
 export default function Screen() {
-  return <Placeholder title="공지" />
+  return <NoticesScreen canEdit={false} title="공지" />
 }

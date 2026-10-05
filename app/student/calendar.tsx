@@ -1,5 +1,5 @@
-import { Placeholder } from '@/components/Placeholder'
+import { CalendarScreen } from '@/features/calendar/CalendarScreen'
 
 export default function Screen() {
-  return <Placeholder title="캘린더" />
+  return <CalendarScreen canEdit={false} />
 }
