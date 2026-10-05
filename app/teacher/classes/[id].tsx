@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { EditTextDialog } from '@/components/EditTextDialog'
+import { DatePickerDialog } from '@/components/DatePickerDialog'
 import { EmptyState } from '@/components/EmptyState'
 import { Tappable } from '@/components/Tappable'
 import {
@@ -18,9 +19,11 @@ import {
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Text } from '@/components/ui/text'
-import { useClass, useDeleteClass, useUpdateClass, type Student } from '@/features/classes/queries'
+import { useAssignments, useClass, useDeleteClass, useUpdateAssignment, useUpdateClass, type Student } from '@/features/classes/queries'
 import { codeList, scheduleText } from '@/features/classes/format'
 import { ScheduleDialog } from '@/features/classes/ScheduleDialog'
+import { mdw } from '@/lib/date'
+import { cn } from '@/lib/utils'
 import { useSession } from '@/stores/session'
 import { AssignDialog, CodeDialog, CopyButton, TeacherDialog } from '@/features/classes/StudentDialogs'
 
@@ -56,9 +59,14 @@ export default function ClassDetailScreen() {
       <Stack.Screen options={{ title: c.name }} />
 
       <View className="gap-2 rounded-xl bg-card p-5">
-        <Tappable onPress={() => setOpen('name')} className="text-2xl font-bold" label="반 이름">
-          {c.name}
-        </Tappable>
+        <View className="flex-row items-start justify-between gap-3">
+          <Tappable onPress={() => setOpen('name')} className="text-2xl font-bold" label="반 이름">
+            {c.name}
+          </Tappable>
+          <Button className="h-12 rounded-xl px-5" onPress={() => router.push(`/focus/${c.id}`)}>
+            <Text>수업 시작</Text>
+          </Button>
+        </View>
         <Tappable onPress={() => setOpen('schedule')} className="text-muted-foreground" label="시간표">
           {scheduleText(c.schedules)}
         </Tappable>
@@ -108,6 +116,8 @@ export default function ClassDetailScreen() {
         )}
       </View>
 
+      <Homework classId={c.id} className={c.name} />
+
       {isOwner && (
       <AlertDialog>
         <AlertDialogTrigger asChild>
@@ -150,5 +160,48 @@ export default function ClassDetailScreen() {
       <AssignDialog open={open === 'assign'} onOpenChange={close} classId={c.id} className={c.name} enrolled={c.students.map((s) => s.id)} />
       {codeOf && <CodeDialog open onOpenChange={(o) => !o && setCodeOf(null)} student={codeOf} />}
     </ScrollView>
+  )
+}
+
+// 이 반 숙제 (마감일 최신순). 제목·마감일을 눌러 수정 — 검사가 미뤄지면 마감일을 바꾼다
+function Homework({ classId, className }: { classId: string; className: string }) {
+  const assignments = useAssignments(classId)
+  const update = useUpdateAssignment()
+  const [editing, setEditing] = useState<{ id: string; title: string; due: string; field: 'title' | 'due' } | null>(null)
+  if (!assignments.data?.length) return null
+  return (
+    <View className="gap-3">
+      <Text className="text-lg font-semibold">숙제</Text>
+      <View className="rounded-xl bg-card px-5">
+        {assignments.data.map((a, i) => (
+          <View key={a.id} className={cn('flex-row items-center justify-between gap-3 py-3', i > 0 && 'border-t border-border')}>
+            <View className="flex-1 gap-0.5">
+              <Tappable onPress={() => setEditing({ id: a.id, title: a.title, due: a.due_date, field: 'title' })} className="font-medium" label={`${a.title} 제목`}>
+                {a.title}
+              </Tappable>
+              {a.memo ? <Text className="text-sm text-muted-foreground">{a.memo}</Text> : null}
+            </View>
+            <Tappable onPress={() => setEditing({ id: a.id, title: a.title, due: a.due_date, field: 'due' })} className="text-muted-foreground" label={`${a.title} 마감일`}>
+              {mdw(a.due_date)}
+            </Tappable>
+          </View>
+        ))}
+      </View>
+      <EditTextDialog
+        open={editing?.field === 'title'}
+        onOpenChange={(o) => !o && setEditing(null)}
+        title={`${className} · 숙제 제목 수정`}
+        initial={editing?.title ?? ''}
+        maxLength={100}
+        onSave={(title) => update.mutateAsync({ id: editing!.id, title })}
+      />
+      <DatePickerDialog
+        open={editing?.field === 'due'}
+        onOpenChange={(o) => !o && setEditing(null)}
+        title={`${editing?.title ?? ''} · 마감일`}
+        value={editing?.due ?? ''}
+        onSelect={(due_date) => update.mutate({ id: editing!.id, due_date })}
+      />
+    </View>
   )
 }

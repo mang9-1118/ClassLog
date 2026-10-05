@@ -267,3 +267,21 @@ export function useStudentHistory(id: string) {
     },
   })
 }
+
+// ============ 숙제 (반 상세) ============
+export function useAssignments(classId: string) {
+  return useQuery({
+    queryKey: ['assignments', classId],
+    queryFn: async () =>
+      check(await supabase.from('assignments').select('id, title, memo, due_date').eq('class_id', classId).order('due_date', { ascending: false }).limit(30)),
+  })
+}
+
+// 제목·마감일 수정. 검사가 미뤄지면 마감일을 실제 검사할 수업 날짜로 바꾼다
+export function useUpdateAssignment() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: async ({ id, ...patch }: { id: string; title?: string; due_date?: string }) => ok(await supabase.from('assignments').update(patch).eq('id', id)),
+    onSuccess: invalidate,
+  })
+}

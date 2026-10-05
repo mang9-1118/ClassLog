@@ -22,7 +22,10 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider value={NAV_THEME[colorScheme ?? 'light']}>
           <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-          <Stack screenOptions={{ headerShown: false }} />
+          <Stack screenOptions={{ headerShown: false }}>
+            {/* 모달로 띄우면 다이얼로그(Portal)가 모달 아래에 그려져 안 보이므로 일반 화면으로 전환. 실수로 쓸어 닫지 않게 제스처는 끈다 */}
+            <Stack.Screen name="focus/[classId]" options={{ gestureEnabled: false, animation: 'slide_from_bottom' }} />
+          </Stack>
           <PortalHost />
         </ThemeProvider>
       </QueryClientProvider>
