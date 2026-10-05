@@ -1,22 +1,42 @@
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { Button } from '@/components/ui/button'
-import '@/lib/supabase'
+import { Navigate, Route, Routes } from 'react-router'
+import { EmptyState } from '@/components/EmptyState'
+import { AppLayout, RequireRole } from '@/components/layout/AppLayout'
+import { LoginPage } from '@/features/auth/LoginPage'
+import { OnboardingPage } from '@/features/auth/OnboardingPage'
+import { isStaff, useSession } from '@/stores/session'
 
-// ponytail: M0 확인용 화면. M2에서 라우팅과 역할별 레이아웃으로 교체
 export default function App() {
   return (
-    <main className="mx-auto flex min-h-svh max-w-md flex-col items-center justify-center gap-6 p-4">
-      <div className="absolute top-4 right-4">
-        <ThemeToggle />
-      </div>
-      <h1 className="text-3xl font-bold text-primary">ClassLog</h1>
-      <div className="w-full rounded-xl bg-card p-6 shadow-sm">
-        <p className="text-muted-foreground">수업의 모든 과정과 성취를 차곡차곡</p>
-        <div className="mt-4 flex gap-2">
-          <Button>수업 시작</Button>
-          <span className="inline-flex items-center rounded-xl bg-streak px-3 text-sm font-semibold text-streak-foreground">🔥 3회 연속</span>
-        </div>
-      </div>
-    </main>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/onboarding" element={<OnboardingPage />} />
+      <Route element={<AppLayout />}>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/calendar" element={<Placeholder title="캘린더" />} />
+        <Route path="/notices" element={<Placeholder title="공지사항" />} />
+        <Route element={<RequireRole roles={['owner', 'teacher']} />}>
+          <Route path="/classes" element={<Placeholder title="반 관리" />} />
+        </Route>
+        <Route element={<RequireRole roles={['owner']} />}>
+          <Route path="/settings" element={<Placeholder title="학원 설정" />} />
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  )
+}
+
+// ponytail: M3~M6에서 각 기능 페이지로 교체
+function Dashboard() {
+  const role = useSession((s) => s.member?.role)
+  return <Placeholder title={isStaff(role) ? '오늘 수업' : '오늘 할 숙제'} />
+}
+
+function Placeholder({ title }: { title: string }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-2xl font-bold">{title}</h1>
+      <EmptyState emoji="🛠️" title="준비 중이에요" />
+    </div>
   )
 }

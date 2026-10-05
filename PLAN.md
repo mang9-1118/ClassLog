@@ -5,7 +5,8 @@
 ## 1. DB 스키마 (Supabase)
 
 ```
-academies          id, name, created_by, teacher_code                  ← 선생님 초대 코드
+academies          id, name, created_by
+teacher_codes      academy_id, code                                    ← 선생님 초대 코드, 원장만 조회 (학생이 읽으면 선생님으로 가입할 수 있어서 분리)
 academy_members    academy_id, user_id, role(owner|teacher|student|parent), name, left_at?   PK(academy_id, user_id)
                                                                        ← left_at: 학생 퇴원 시각 (null이면 재원)
 student_codes      student_id, academy_id, code                        ← 학생 로그인 코드, staff만 조회
@@ -77,7 +78,7 @@ src/
 supabase/
   migrations/0001_init.sql
   functions/student-accounts/index.ts
-  tests/rls.test.sql
+  tests/rls.test.sql, tests/student-accounts.test.mjs
 ```
 
 - 각 기능 폴더의 `queries.ts`(TanStack Query 훅 + Supabase 호출)에 로직을 두고, 컴포넌트는 화면만 담당한다. PRD의 "UI와 로직 분리"는 이걸로 충족하고, service/repository 같은 추가 계층은 만들지 않는다.
@@ -90,9 +91,9 @@ supabase/
 
 | # | 내용 | 완료 기준 |
 |---|---|---|
-| **M0 세팅** | Vite react-ts, Tailwind v4, shadcn, react-router, TanStack Query, Zustand, supabase-js 설치. Supabase CLI는 설치하지 않고 `npx supabase`로 실행하며, `init`과 `link`로 호스팅 프로젝트에 연결. `.env.local`에는 Project URL과 anon(publishable) 키만 넣고, service_role 키는 프론트에 두지 않음. `lang="ko"`, Pretendard 폰트 적용. PRD 색상을 shadcn CSS 변수로 지정하되, Emerald는 shadcn `--accent`(hover용 색)와 겹치므로 `--streak` 토큰으로 따로 둠. 다크모드 토글, `git init` | 빈 앱이 라이트/다크로 뜨고 Supabase 프로젝트 접속 성공, lint/build 통과 |
-| **M1 DB + RLS** | `0001_init.sql`(enum → 테이블 → 헬퍼 → 정책 → RPC)을 `npx supabase db push`로 적용. Edge Function `student-accounts`(생성·재발급·퇴원·복귀)는 `npx supabase functions deploy --use-api`로 배포(Docker 불필요). 타입 생성. RLS 테스트는 원격 DB에 대해 `supabase test db --linked`로 실행하고, 각 테스트를 `begin … rollback`으로 감싸 데이터가 남지 않게 함 | RLS 테스트 통과: ① A·B 학원 간 select/insert 차단 ② 학생의 grades·student_codes 조회 결과 0행 ③ 학생의 역할 자가 변경 불가 ④ 다른 학원 class_id를 넣으면 FK 에러 ⑤ 다른 학원 staff가 Edge Function을 호출하면 거부 ⑥ 퇴원한 학생은 학원 데이터 조회 불가 |
-| **M2 인증/레이아웃** | 원장·선생님은 이메일로 가입·로그인하고, 소속이 없으면 `/onboarding`(학원 만들기 또는 선생님 초대 코드 입력). 학생은 코드로 로그인하고 온보딩이 없음. 선생님은 사이드바(모바일에선 Sheet 햄버거 메뉴), 학생은 하단 탭바. `/classes`, `/settings`는 staff만 접근 | 원장이 학원 생성 → 선생님이 초대 코드로 합류 → 학생이 개인 코드로 로그인 → 역할별로 다른 레이아웃이 보임. 이미 소속이 있는 계정은 다른 학원 코드를 입력해도 막힘 |
+| **M0 세팅** ✅ | Vite react-ts, Tailwind v4, shadcn, react-router, TanStack Query, Zustand, supabase-js 설치. Supabase CLI는 설치하지 않고 `npx supabase`로 실행하며, `init`과 `link`로 호스팅 프로젝트에 연결. `.env.local`에는 Project URL과 anon(publishable) 키만 넣고, service_role 키는 프론트에 두지 않음. `lang="ko"`, Pretendard 폰트 적용. PRD 색상을 shadcn CSS 변수로 지정하되, Emerald는 shadcn `--accent`(hover용 색)와 겹치므로 `--streak` 토큰으로 따로 둠. 다크모드 토글, `git init` | 빈 앱이 라이트/다크로 뜨고 Supabase 프로젝트 접속 성공, lint/build 통과 |
+| **M1 DB + RLS** ✅ | `20261005000000_init.sql`(enum → 테이블 → 헬퍼 → 정책 → RPC)을 `npx supabase db push`로 적용. Edge Function `student-accounts`(생성·재발급·퇴원·복귀)는 `npx supabase functions deploy --use-api`로 배포(Docker 불필요). 타입 생성. RLS 테스트는 `npx supabase db query --linked -f supabase/tests/rls.test.sql`로 실행(`supabase test db`는 원격 대상이어도 Docker가 필요해서 이 방식). 파일 전체가 `begin … rollback`이라 데이터가 남지 않음. Edge Function 테스트는 `node --env-file=.env.local supabase/tests/student-accounts.test.mjs`(만든 계정은 끝나면 삭제) | RLS 테스트 통과: ① A·B 학원 간 select/insert 차단 ② 학생의 grades·student_codes 조회 결과 0행 ③ 학생의 역할 자가 변경 불가 ④ 다른 학원 class_id를 넣으면 FK 에러 ⑤ 다른 학원 staff가 Edge Function을 호출하면 거부 ⑥ 퇴원한 학생은 학원 데이터 조회 불가 |
+| **M2 인증/레이아웃** ✅ | 원장·선생님은 이메일로 가입·로그인하고, 소속이 없으면 `/onboarding`(학원 만들기 또는 선생님 초대 코드 입력). 학생은 코드로 로그인하고 온보딩이 없음. 선생님은 사이드바(모바일에선 Sheet 햄버거 메뉴), 학생은 하단 탭바. `/classes`, `/settings`는 staff만 접근 | 원장이 학원 생성 → 선생님이 초대 코드로 합류 → 학생이 개인 코드로 로그인 → 역할별로 다른 레이아웃이 보임. 이미 소속이 있는 계정은 다른 학원 코드를 입력해도 막힘 |
 | **M3 반·학생 관리** | 반 카드 목록(이름, 요일별 시간, 인원). 아이콘 없이 값을 클릭해 편집. 반 상세에서는 다음을 함. ① 이름을 여러 줄 붙여 넣어 학생 일괄 추가(계정과 코드 생성, 반 배정) ② 학원의 기존 학생을 반에 추가/제외 ③ 코드를 누르면 복사·재발급 메뉴 ④ 이름+코드 목록 복사 ⑤ 학생 이름을 누르면 날짜별 이력(숙제 상태, 결석, 성취도. 통계는 없음) ⑥ 퇴원/복귀(퇴원 학생은 명단에서 숨기고, 이력에는 '퇴원' 표시로 남김). `/settings`에서는 선생님 초대 코드, 멤버 목록, 선생님 내보내기 | 일괄 추가한 학생이 받은 코드로 로그인됨. 재발급 후 이전 코드로 로그인 실패. 퇴원한 학생은 로그인 실패 |
 | **M4 집중 모드** ⭐ | 대시보드에 오늘 요일 수업(내 담당 반 먼저) + [수업 시작]. 반 목록에서도 [수업 시작](보강 수업용). 다이얼로그 제목은 `10/5 · 중등 수학반 수업`이고, 날짜를 누르면 과거 날짜로 바꿔 기록·수정 가능(미래 불가). 화면은 표 형태로, 행은 학생이고 열은 `결석 \| 숙제별 완료/미흡/안함 \| 성취도 상/중/하`. 열 머리글에 숙제 제목과 '나머지 완료' 버튼(아직 비어 있는 칸만 완료로 채움). 결석을 켜면 그 행이 비활성. 같은 버튼을 다시 누르면 해제. 폰에서는 학생별 카드로 쌓음. 그날 마감인 숙제가 없으면 그 자리에서 추가. 하단에서 "다음 숙제"(제목+메모) 등록, 마감일 기본값은 반의 다음 수업일. 반 상세에 숙제 목록을 두고, 제목이나 마감일을 눌러 수정(검사가 미뤄지면 마감일을 바꿈) | DevTools Slow 3G/오프라인에서도 탭 즉시 반영, 연결 복구 후 DB와 일치. '나머지 완료'를 눌러도 이미 누른 칸은 그대로 |
 | **M5 캘린더·공지** | shadcn Calendar에 일정 있는 날 점 표시. 날짜를 고르면 아래에 정규 수업(요일별 시간표) + 일정(시험/휴강/보강/기타) + 숙제 마감 목록. 휴강·보강은 일정으로만 등록하고, 정규 수업 표시는 바뀌지 않음. 일정·공지 작성과 편집은 staff, 학생은 읽기 전용(자기 반 + 학원 전체) | 시나리오 3, 5 통과 |
