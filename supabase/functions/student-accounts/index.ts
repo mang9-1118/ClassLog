@@ -1,17 +1,24 @@
 // 학생 계정 생성·코드 재발급·퇴원·복귀. 계정 생성은 service_role이 필요해서 브라우저가 아닌 여기서 한다.
-// 호출자는 해당 학원의 원장·선생님이어야 한다.
+// 생성은 원장만, 재발급·퇴원·복귀는 원장·선생님이 할 수 있다.
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789' // 0 O 1 I L 제외. gen_code()와 같은 문자
-// src/lib/studentCode.ts의 codeToEmail과 같아야 학생이 코드로 로그인할 수 있다
+// lib/studentCode.ts의 codeToEmail과 같아야 학생이 코드로 로그인할 수 있다
 const EMAIL_DOMAIN = 'student.classlog.invalid'
 const BAN_FOREVER = '876000h'
 
 const genCode = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => ALPHABET[b % ALPHABET.length]).join('')
 const codeToEmail = (code: string) => `${code.toLowerCase()}@${EMAIL_DOMAIN}`
 
+interface NewStudent {
+  name: string
+  age?: number | null
+  school?: string | null
+  subjects?: string[]
+}
+
 type Body =
-  | { action: 'create'; academy_id: string; class_id?: string; names: string[] }
+  | { action: 'create'; academy_id: string; students: NewStudent[] }
   | { action: 'reissue' | 'retire' | 'restore'; academy_id: string; student_id: string }
 
 const cors = {
@@ -33,20 +40,22 @@ Deno.serve(async (req) => {
   const body = (await req.json()) as Body
   const { data: me } = await admin
     .from('academy_members')
-    .select('role')
+    .select('role, academies!inner(status)')
     .eq('academy_id', body.academy_id)
     .eq('user_id', auth.user.id)
     .in('role', ['owner', 'teacher'])
+    .eq('academies.status', 'approved') // 승인 전 학원은 학생을 만들 수 없다
     .maybeSingle()
   if (!me) return json({ error: '권한이 없습니다' }, 403)
 
   if (body.action === 'create') {
-    const names = (body.names ?? []).map((n) => n.trim()).filter(Boolean)
-    if (names.length === 0 || names.length > 100) return json({ error: '이름을 1~100명 입력해 주세요' }, 400)
+    if (me.role !== 'owner') return json({ error: '학생 추가는 원장만 할 수 있습니다' }, 403)
+    const students = (body.students ?? []).map((s) => ({ ...s, name: s.name?.trim() ?? '' })).filter((s) => s.name)
+    if (students.length === 0 || students.length > 100) return json({ error: '학생을 1~100명 입력해 주세요' }, 400)
     const created = []
-    for (const name of names) {
-      const result = await createStudent(body.academy_id, name, body.class_id)
-      if ('error' in result) return json({ error: `${name}: ${result.error}`, created }, 500)
+    for (const student of students) {
+      const result = await createStudent(body.academy_id, student)
+      if ('error' in result) return json({ error: `${student.name}: ${result.error}`, created }, 500)
       created.push(result)
     }
     return json({ created })
@@ -90,7 +99,7 @@ Deno.serve(async (req) => {
   return json({ error: lastError }, 500)
 })
 
-async function createStudent(academyId: string, name: string, classId?: string) {
+async function createStudent(academyId: string, { name, age, school, subjects }: NewStudent) {
   let lastError = ''
   for (let i = 0; i < 5; i++) {
     const code = genCode()
@@ -102,12 +111,19 @@ async function createStudent(academyId: string, name: string, classId?: string) 
     const steps = [
       () => admin.from('academy_members').insert({ academy_id: academyId, user_id: id, role: 'student', name }),
       () => admin.from('student_codes').insert({ academy_id: academyId, student_id: id, code }),
-      ...(classId ? [() => admin.from('class_students').insert({ class_id: classId, student_id: id, academy_id: academyId })] : []),
+      () =>
+        admin.from('student_profiles').insert({
+          academy_id: academyId,
+          student_id: id,
+          age: age ?? null,
+          school: school?.trim() || null,
+          subjects: (subjects ?? []).map((x) => x.trim()).filter(Boolean),
+        }),
     ]
     for (const step of steps) {
       const { error: e } = await step()
       if (e) {
-        await admin.auth.admin.deleteUser(id) // 멤버·코드·반 배정은 FK cascade로 함께 지워진다
+        await admin.auth.admin.deleteUser(id) // 멤버·코드·프로필은 FK cascade로 함께 지워진다
         return { error: e.message }
       }
     }

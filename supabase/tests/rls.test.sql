@@ -4,14 +4,19 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(18);
+select plan(33);
 
 -- 사용자: A원장, A학생1, A학생2, B원장
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a0', 'owner-a@test.local'),
   ('00000000-0000-0000-0000-0000000000a1', 'student-a1@test.local'),
   ('00000000-0000-0000-0000-0000000000a2', 'student-a2@test.local'),
-  ('00000000-0000-0000-0000-0000000000b0', 'owner-b@test.local');
+  ('00000000-0000-0000-0000-0000000000b0', 'owner-b@test.local'),
+  ('00000000-0000-0000-0000-0000000000c0', 'teacher-c@test.local'),
+  ('00000000-0000-0000-0000-0000000000c1', 'owner-c@test.local'),
+  ('00000000-0000-0000-0000-0000000000ad', 'admin@test.local'),
+  ('00000000-0000-0000-0000-0000000000a9', 'teacher-a@test.local');
+insert into platform_admins values ('00000000-0000-0000-0000-0000000000ad');
 
 create temp table ids (k text primary key, v uuid);
 grant select, insert on ids to authenticated;
@@ -24,12 +29,45 @@ create function pg_temp.login(uid text) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
 $$;
 
--- 원장 둘이 RPC로 각자 학원 생성
+-- 원장 셋이 개설 신청 (pending)
 set local role authenticated;
 select pg_temp.login('00000000-0000-0000-0000-0000000000a0');
-insert into ids values ('A', create_academy('A학원', 'A원장'));
+insert into ids values ('A', create_academy('A학원', 'A원장', '010-0000-0000', '서울 A동'));
 select pg_temp.login('00000000-0000-0000-0000-0000000000b0');
-insert into ids values ('B', create_academy('B학원', 'B원장'));
+insert into ids values ('B', create_academy('B학원', 'B원장', '010-1111-1111', '서울 B동'));
+select pg_temp.login('00000000-0000-0000-0000-0000000000c1');
+insert into ids values ('C', create_academy('C학원', 'C원장', '010-2222-2222', '서울 C동'));
+reset role;
+create temp table codes as select academy_id, code from teacher_codes;
+grant select on codes to authenticated;
+
+-- ⑦ 승인 전 학원
+set local role authenticated;
+select pg_temp.login('00000000-0000-0000-0000-0000000000a0');
+insert into tap (line) select is((select status::text from academies where id = (select v from ids where k = 'A')), 'pending', '⑦ 신청한 원장은 승인 전에도 자기 학원 상태를 본다');
+insert into tap (line) select throws_ok(
+  $$ insert into classes (academy_id, name) values ((select v from ids where k = 'A'), '승인 전') $$,
+  '42501', null, '⑦ 승인 전 학원에는 반을 만들 수 없다');
+insert into tap (line) select throws_ok(
+  $$ update academies set status = 'approved' where id = (select v from ids where k = 'A') $$,
+  '42501', null, '⑦ 원장이 직접 승인 상태로 바꿀 수 없다');
+insert into tap (line) select throws_ok(
+  $$ select approve_academy((select v from ids where k = 'A')) $$,
+  'P0001', null, '⑦ 개발자가 아니면 승인할 수 없다');
+insert into tap (line) select is((select count(*) from teacher_codes), 0::bigint, '⑦ 승인 전에는 선생님 초대 코드도 안 보인다');
+select pg_temp.login('00000000-0000-0000-0000-0000000000c0');
+insert into tap (line) select throws_ok(
+  $$ select join_academy((select code from codes where academy_id = (select v from ids where k = 'A')), '선생') $$,
+  'P0001', null, '⑦ 승인 전 학원에는 선생님이 합류할 수 없다');
+
+-- ⑧ 개발자: 신청 목록 조회·승인·반려
+select pg_temp.login('00000000-0000-0000-0000-0000000000ad');
+insert into tap (line) select is((select count(*) from academy_requests where academy_id in (select v from ids)), 3::bigint, '⑧ 개발자는 모든 신청(연락처·주소)을 본다');
+select approve_academy(v) from ids where k in ('A', 'B');
+select reject_academy(v) from ids where k = 'C';
+insert into tap (line) select is((select count(*) from academies where status = 'approved' and id in (select v from ids)), 2::bigint, '⑧ 개발자가 A·B를 승인');
+select pg_temp.login('00000000-0000-0000-0000-0000000000c1');
+insert into tap (line) select is((select count(*) from academy_members where user_id = auth.uid()), 0::bigint, '⑧ 반려된 원장은 소속이 사라져 다시 신청할 수 있다');
 reset role;
 
 -- 학생 추가는 Edge Function(service_role)이 하는 일이므로 postgres로 직접 넣는다
@@ -99,6 +137,36 @@ insert into tap (line) select throws_ok(
      values ((select academy_id from academy_members where user_id = auth.uid()),
              (select v from ids where k = 'classA'), '끼워넣기', current_date) $$,
   '23503', null, '④ 다른 학원 class_id를 넣으면 FK 에러');
+
+-- ⑨ 선생님: 반 만들기·삭제는 못 하고, 수정은 할 수 있다
+reset role;
+insert into academy_members (academy_id, user_id, role, name)
+  values ((select v from ids where k = 'A'), '00000000-0000-0000-0000-0000000000a9', 'teacher', 'A선생');
+set local role authenticated;
+select pg_temp.login('00000000-0000-0000-0000-0000000000a9');
+insert into tap (line) select throws_ok(
+  $$ insert into classes (academy_id, name) values ((select v from ids where k = 'A'), '선생님이 만든 반') $$,
+  '42501', null, '⑨ 선생님은 반을 만들 수 없다');
+delete from classes where id = (select v from ids where k = 'classA');
+insert into tap (line) select is((select count(*) from classes), 1::bigint, '⑨ 선생님은 반을 삭제할 수 없다');
+update classes set name = 'A수학 심화' where id = (select v from ids where k = 'classA');
+insert into tap (line) select is((select name from classes where id = (select v from ids where k = 'classA')), 'A수학 심화', '⑨ 선생님은 반 이름을 고칠 수 있다');
+
+-- ⑩ 학생 정보(나이·학교·과목)
+reset role;
+insert into student_profiles (academy_id, student_id, age, school, subjects)
+  values ((select v from ids where k = 'A'), '00000000-0000-0000-0000-0000000000a1', 15, 'A중', '{수학}');
+set local role authenticated;
+select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
+update student_profiles set school = '바꿈' where student_id = auth.uid();
+reset role;
+insert into tap (line) select is((select school from student_profiles where student_id = '00000000-0000-0000-0000-0000000000a1'), 'A중', '⑩ 학생은 자기 정보를 고칠 수 없다');
+set local role authenticated;
+select pg_temp.login('00000000-0000-0000-0000-0000000000a2');
+insert into tap (line) select is((select count(*) from student_profiles), 0::bigint, '⑩ 학생은 다른 학생 정보를 못 본다');
+select pg_temp.login('00000000-0000-0000-0000-0000000000a9');
+update student_profiles set school = 'A고' where student_id = '00000000-0000-0000-0000-0000000000a1';
+insert into tap (line) select is((select school from student_profiles where student_id = '00000000-0000-0000-0000-0000000000a1'), 'A고', '⑩ 선생님은 학생 정보를 고칠 수 있다');
 
 -- ⑥ 퇴원 학생은 학원 데이터를 못 본다
 reset role;
