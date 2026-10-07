@@ -22,6 +22,9 @@ export function CalendarScreen({ canEdit }: { canEdit: boolean }) {
   const [selected, setSelected] = useState(todayKST())
   const [month, setMonth] = useState(todayKST().slice(0, 7))
   const [editing, setEditing] = useState<CalendarEvent | 'new' | null>(null)
+  // 달력·목록을 나란히 놓을지는 화면 폭이 아니라 실제로 쓸 수 있는 폭으로 정한다 (학생 화면은 폭이 제한됨)
+  const [width, setWidth] = useState(0)
+  const wide = width >= 760
   const data = useMonth(month)
   const classes = useClasses()
 
@@ -57,8 +60,8 @@ export function CalendarScreen({ canEdit }: { canEdit: boolean }) {
         )}
       </View>
 
-      <View className="gap-4 md:flex-row md:items-start">
-        <View className="rounded-xl bg-card p-2 md:w-[380px]">
+      <View className={cn('gap-4', wide && 'flex-row items-start')} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+        <View className={cn('rounded-xl bg-card p-2', wide && 'w-[380px]')}>
           <Calendar
             key={colorScheme}
             current={selected}
@@ -79,7 +82,7 @@ export function CalendarScreen({ canEdit }: { canEdit: boolean }) {
           />
         </View>
 
-        <View className="gap-3 md:flex-1">
+        <View className={cn('gap-3', wide && 'flex-1')}>
           <Text className="text-lg font-semibold">{mdw(selected)}</Text>
           {data.isPending || classes.isPending ? (
             <Skeleton className="h-32 rounded-xl" />

@@ -19,7 +19,8 @@ const TABLET_WIDTH = 768
 export default function TeacherLayout() {
   const { width } = useWindowDimensions()
   const { colorScheme } = useColorScheme()
-  const role = useSession((s) => s.member?.role)
+  const member = useSession((s) => s.member)
+  const role = member?.role
   const redirect = useGuard('/teacher')
   if (redirect) return redirect
 
@@ -32,6 +33,7 @@ export default function TeacherLayout() {
         drawerType: tablet ? 'permanent' : 'front',
         drawerStyle: { width: 240, backgroundColor: theme.card, borderRightColor: theme.border },
         headerShown: !tablet,
+        headerTitle: member?.academyName ?? '', // 페이지 제목은 본문에 있으니 폰 상단 바에는 학원 이름
         headerStyle: { backgroundColor: theme.background },
         headerTintColor: theme.foreground,
         headerShadowVisible: false,

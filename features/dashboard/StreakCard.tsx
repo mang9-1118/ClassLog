@@ -24,7 +24,7 @@ export function StreakCard({ results }: { results: HomeworkResult[] }) {
           </Text>
         </View>
       </View>
-      <View className="flex-row justify-between" accessibilityLabel="최근 12주 숙제 잔디">
+      <View className="flex-row gap-1 self-center" accessibilityLabel="최근 12주 숙제 잔디">
         {weeks.map((week) => (
           <View key={week[0]} className="gap-1">
             {week.map((date) => {
