@@ -7,6 +7,7 @@ import { Stack } from 'expo-router'
 import { ThemeProvider } from 'expo-router/react-navigation'
 import { StatusBar } from 'expo-status-bar'
 import { useColorScheme } from 'nativewind'
+import { useEffect } from 'react'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { queryClient } from '@/lib/queryClient'
 import { NAV_THEME } from '@/lib/theme'
@@ -17,6 +18,10 @@ export { ErrorBoundary } from 'expo-router'
 export default function RootLayout() {
   useThemeStore() // 저장된 테마 불러오기
   const { colorScheme } = useColorScheme()
+  // 기기 설정(system)을 따를 때 NativeWind가 <html>에 dark 클래스를 달지 않아, 기기가 다크여도 화면이 밝게 나온다
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', colorScheme === 'dark')
+  }, [colorScheme])
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
