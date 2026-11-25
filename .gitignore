@@ -49,3 +49,6 @@ supabase/.temp
 
 # 화면 점검 스크린샷 (로컬 보관)
 .review-shots/
+
+# Vercel 연결 정보
+.vercel
