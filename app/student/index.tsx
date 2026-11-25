@@ -35,7 +35,7 @@ export default function StudentHome() {
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName="gap-5 p-4"
+      contentContainerClassName="w-full max-w-[720px] self-center gap-5 p-4"
       refreshControl={<RefreshControl refreshing={home.isRefetching} onRefresh={() => { home.refetch(); }} />}
     >
       {home.isPending ? (

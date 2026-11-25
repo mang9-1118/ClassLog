@@ -14,18 +14,18 @@ type DialogProps = { open: boolean; onOpenChange: (open: boolean) => void }
 
 // 복사 버튼: 누르면 잠깐 '복사됨'으로 바뀐다
 export function CopyButton({ text, label, className }: { text: string; label: string; className?: string }) {
-  const [copied, setCopied] = useState(false)
+  const [result, setResult] = useState<'복사됨 ✓' | '복사 실패' | null>(null)
   return (
     <Button
       variant="outline"
       className={cn('h-11 rounded-xl', className)}
       onPress={async () => {
-        await Clipboard.setStringAsync(text)
-        setCopied(true)
-        setTimeout(() => setCopied(false), 1500)
+        // 브라우저가 복사를 막으면(https가 아닌 주소 등) false가 온다
+        setResult(await Clipboard.setStringAsync(text) ? '복사됨 ✓' : '복사 실패')
+        setTimeout(() => setResult(null), 1500)
       }}
     >
-      <Text>{copied ? '복사됨 ✓' : label}</Text>
+      <Text>{result ?? label}</Text>
     </Button>
   )
 }

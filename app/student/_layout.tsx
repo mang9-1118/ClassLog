@@ -40,8 +40,7 @@ export default function StudentLayout() {
             </Button>
           </View>
         ),
-        // 태블릿에서도 폰처럼 읽히게 내용 폭을 제한하고 가운데에 둔다 (탭바는 전체 폭)
-        sceneStyle: { width: '100%', maxWidth: 720, alignSelf: 'center', backgroundColor: theme.background },
+        sceneStyle: { backgroundColor: theme.background },
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.mutedForeground,
         tabBarStyle: { backgroundColor: theme.card, borderTopColor: theme.border, height: 64, paddingTop: 6 },
