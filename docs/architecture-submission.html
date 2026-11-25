@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ClassLog 아키텍처 제출물</title>
+<style>
+body{margin:0;padding:32px 40px;background:#fff;color:#111;font-family:Pretendard,"Malgun Gothic",sans-serif;line-height:1.7;font-size:15px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:19px;margin:0 0 4px;padding-top:14px;border-top:1px solid #111}
+h3{font-size:15px;margin:22px 0 6px}p{margin:4px 0 10px}.sub{color:#555}
+section{break-before:page}section:first-of-type{break-before:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 12px}
+th,td{border:1px solid #d0d0d0;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f3f3f3}
+.tag{color:#888;font-weight:500;font-size:13px;margin-right:10px}
+.mermaid{text-align:center;margin:8px 0}.mermaid svg{max-height:340px;width:auto!important}
+.note{border:1px solid #d0d0d0;padding:8px 14px;color:#333;margin:10px 0}
+@page{size:A4;margin:12mm}
+</style>
+</head>
+<body>
+
+<section>
+<h2><span class="tag">제출 1</span>모듈 뷰 아키텍처</h2>
+<p>코드를 역할별로 4개 층으로 나눴다. <b>위층만 아래층을 쓸 수 있다.</b> 화면이 서버를 직접 부르지 않고, 기능을 거쳐서 부른다.</p>
+
+<pre class="mermaid">
+flowchart TB
+  L1["① 화면 (app/)<br/>선생님 화면 · 학생 화면 · 집중 모드 · 로그인 · 가입"]
+  L2["② 기능 (features/)<br/>auth · classes · students · focus · calendar · notices · dashboard · settings · admin"]
+  L3["③ 공통 (components/ · stores/ · lib/)<br/>UI 부품 · 로그인 상태 · 날짜 도구 · 서버 연결"]
+  L4["④ 외부 (supabase/)<br/>로그인 · DB(RLS) · Edge Function"]
+  L1 --> L2 --> L3 --> L4
+</pre>
+
+<table>
+<tr><th>계층</th><th>쉽게 말하면</th><th>들어있는 것</th></tr>
+<tr><td>① 화면</td><td>사용자가 눈으로 보는 페이지</td><td>선생님·학생 화면, 집중 모드, 로그인</td></tr>
+<tr><td>② 기능</td><td>기능별로 묶은 로직</td><td>반 관리, 숙제 기록, 일정, 공지 등 9개 모듈</td></tr>
+<tr><td>③ 공통</td><td>여러 기능이 같이 쓰는 부품</td><td>버튼 같은 UI, 로그인 상태, 날짜 도구, 서버 연결 코드</td></tr>
+<tr><td>④ 외부</td><td>앱 밖에서 돌아가는 서버</td><td>Supabase(로그인, DB), 학생 계정용 Edge Function</td></tr>
+</table>
+<div class="note">이렇게 나눈 이유: 화면과 로직이 섞이지 않아서, 나중에 DB나 화면 중 하나를 바꿔도 다른 쪽은 거의 안 고쳐도 된다.</div>
+</section>
+
+<section>
+<h2><span class="tag">제출 2</span>기술 스택 및 배치 아키텍처</h2>
+
+<h3>① 구현 기술 스택</h3>
+<table>
+<tr><th>영역</th><th>선택</th><th>이유</th></tr>
+<tr><td>Frontend</td><td>TypeScript, React Native(Expo), NativeWind, Zustand, TanStack Query</td><td>폰·태블릿 앱을 코드 하나로 만들 수 있어서</td></tr>
+<tr><td>Backend</td><td>Supabase(BaaS) — 인증·데이터 API는 Supabase 제공 기능을 쓰고, 서버 권한이 필요한 학생 계정 관리만 <b>Edge Function(TypeScript/Deno)</b>으로 직접 구현</td><td>서버를 처음부터 만들지 않아도 돼서</td></tr>
+<tr><td>Database</td><td>Supabase PostgreSQL + RLS</td><td>다른 학원 데이터를 못 보게 DB 규칙으로 막을 수 있어서</td></tr>
+</table>
+
+<h3>② 운영 환경 (호스팅)</h3>
+<table>
+<tr><th>영역</th><th>호스팅</th><th>이유</th></tr>
+<tr><td>Frontend</td><td>EAS Build → 앱스토어·플레이스토어</td><td>앱으로 빌드해서 스토어에 올리면 사용자가 설치해서 쓴다</td></tr>
+<tr><td>Backend</td><td>Supabase 클라우드(서울 리전)</td><td>서버 운영을 Supabase가 해준다. 학원이 국내라서 서울이 빠르다</td></tr>
+<tr><td>Database</td><td>Supabase 클라우드(서울 리전)</td><td>Backend와 같은 프로젝트라 따로 관리할 게 없다. 무료 플랜으로 시작하고, 실제 운영 전에 Pro 플랜을 검토한다</td></tr>
+</table>
+
+<h3>③ 운영 환경 배치 아키텍처</h3>
+<pre class="mermaid">
+flowchart LR
+  EAS["EAS Build<br/>(Expo 빌드 서버)"] -->|업로드| ST["앱스토어 /<br/>플레이스토어"]
+  ST -->|설치| D
+  subgraph D["사용자 기기"]
+    T["선생님 태블릿<br/>Expo 앱"]
+    S["학생 스마트폰<br/>Expo 앱"]
+  end
+  subgraph SB["Supabase 클라우드 (서울)"]
+    AU["로그인(Auth)"]
+    API["데이터 API + RLS"]
+    DB[("PostgreSQL")]
+    EF["Edge Function<br/>(학생 계정 관리)"]
+    API --> DB
+    EF --> DB
+  end
+  D -->|HTTPS| SB
+</pre>
+<p>앱이 Supabase에 HTTPS로 바로 연결된다. 중간에 내가 만든 서버는 없고, 개발자는 EAS로 앱을 빌드해서 스토어에 올린다.</p>
+</section>
+
+<section>
+<h2><span class="tag">제출 2 부록</span>이슈 로그</h2>
+<p class="sub">개발하면서 AI와 같이 해결한 문제와, 내가 잘못 알고 있던 것</p>
+
+<table>
+<tr><th style="width:5%">#</th><th style="width:30%">문제</th><th style="width:35%">AI와 해결한 방법</th><th>내가 잘못 알았던 것</th></tr>
+<tr><td>1</td>
+<td>처음 기획은 웹(React+Vite)이었는데, 교실에서 태블릿·폰으로 쓰기에는 앱이 더 맞았다.</td>
+<td>AI와 이야기해서 Expo 앱으로 바꿨다. DB, 보안 규칙, 로그인 로직은 그대로 쓰고 화면만 다시 만들었다.</td>
+<td>웹 하나로 폰·태블릿 다 해결될 거라고 생각했다.</td></tr>
+<tr><td>2</td>
+<td>선생님 초대 코드를 학원 정보와 같이 두면, 학생도 코드를 읽어서 선생님으로 가입할 수 있다.</td>
+<td>코드를 원장만 읽을 수 있는 별도 테이블로 분리했다.</td>
+<td>같은 학원 정보니까 한 테이블에 둬도 된다고 생각했다.</td></tr>
+<tr><td>3</td>
+<td>학생에게 성취도(상/중/하)를 보여주면 안 되는데, 화면에서만 숨기면 데이터는 그대로 받아올 수 있다.</td>
+<td>화면에서 숨기는 것에 더해, DB에서 학생이 성취도를 조회하는 권한 자체를 없앴다(RLS).</td>
+<td>화면에서만 숨기면 충분하다고 생각했다.</td></tr>
+</table>
+</section>
+
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:true,theme:"neutral",flowchart:{useMaxWidth:true}});
+</script>
+</body>
+</html>

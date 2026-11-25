@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClassLog 기획 제출물 (IA·Userflow·Wireframe·Mock-up)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+:root{--pri:#222;--acc:#555;--bg:#fff;--card:#fff;--ink:#111;--mut:#888;--line:#d9d9d9;--warn:#888;--bad:#222}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,system-ui,sans-serif;line-height:1.6}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:28px;margin:0}h2{font-size:20px;margin:56px 0 4px;padding-top:12px;border-top:1px solid var(--ink)}
+h3{font-size:16px;margin:24px 0 8px}p.sub{color:var(--mut);margin:0 0 16px}
+.tag{color:var(--mut);font-weight:500;font-size:13px;margin-right:10px}
+.grid{display:grid;gap:12px}.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.box{border:1px solid var(--line);padding:12px 14px}
+.box b{display:block}.box small{color:var(--mut)}
+ul.tree,ul.tree ul{list-style:none;margin:0;padding-left:20px;border-left:2px solid var(--line)}
+ul.tree{border:0;padding:0}ul.tree li{margin:6px 0}
+.n{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 10px}
+.n.r{background:var(--pri);color:#fff;border-color:var(--pri)}
+.n em{font-style:normal;color:var(--mut);font-size:12px;margin-left:6px}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px 0;margin:8px 0}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:150px;font-size:13px}
+.st b{display:block;font-size:12px;color:var(--pri)}.st.end{background:#f3f3f3}.st.dec{border-style:dashed;border-color:var(--mut)}
+.ar{align-self:center;padding:0 6px;color:var(--mut)}
+.lane{font-weight:700;margin-top:18px}
+.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+/* 화면 프레임 */
+.tab{width:520px;height:340px;border:2px solid #334155;border-radius:14px;display:flex;overflow:hidden;background:#fff;font-size:12px}
+.ph{width:230px;height:440px;border:2px solid #334155;border-radius:26px;overflow:hidden;background:#fff;font-size:12px;display:flex;flex-direction:column}
+.side{width:92px;background:#EEF0F3;padding:10px;display:flex;flex-direction:column;gap:8px}
+.side i{display:block;height:22px;border-radius:6px;background:#CBD5E1}.side i.on{background:#94A3B8}
+.pane{flex:1;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bar{height:12px;border-radius:4px;background:#CBD5E1}.bar.w{width:40%}
+.srow{display:flex;align-items:center;gap:6px;border:1.5px solid #94A3B8;border-radius:8px;padding:6px 8px}
+.srow .nm{flex:1}.chip{border:1.5px solid #94A3B8;border-radius:6px;padding:1px 6px;font-size:11px}
+.wf .chip.on{background:#94A3B8;color:#fff}
+.note{font-size:12px;color:var(--mut);max-width:320px}
+.note li{margin-bottom:4px}
+.pin{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--bad);color:#fff;text-align:center;font-size:11px;line-height:18px;margin-right:4px}
+.wf .hd{border:1.5px solid #94A3B8;border-radius:8px;padding:8px;text-align:center}
+.wf .tabbar{margin-top:auto;display:flex;justify-content:space-around;border-top:1.5px solid #94A3B8;padding:8px}
+.wf .tabbar i{width:28px;height:14px;background:#CBD5E1;border-radius:4px}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.heat i{aspect-ratio:1;border:1.5px solid #94A3B8;border-radius:4px}.heat i.f{background:#94A3B8}
+/* 목업: 서비스 화면은 PRD 컬러 */
+.mk{--pri:#4F46E5;--acc:#10B981;--warn:#F59E0B;--bad:#EF4444;--mbg:#F8FAFC;--mline:#E2E8F0;--mmut:#64748B}
+.mk .tab,.mk .ph{border-color:#CBD5E1;box-shadow:0 6px 20px rgba(15,23,42,.10)}
+.mk .tab{border-radius:14px}.mk .ph{border-radius:26px}
+.mk .side{background:#fff;border-right:1px solid var(--mline)}
+.mk .side .lg{font-weight:800;font-size:14px;margin-bottom:6px;color:var(--pri)}
+.mk .side span{padding:5px 8px;border-radius:8px;color:var(--mmut);font-weight:600}.mk .side span.on{background:#EEF2FF;color:var(--pri)}
+.mk .pane{background:var(--mbg)}
+.mk .ttl{font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.mk .ttl small{color:var(--mmut);font-weight:400}
+.mk .srow{background:#fff;border:1px solid var(--mline);border-radius:12px;padding:7px 10px}
+.mk .nm{font-weight:600;font-size:13px}
+.b{border-radius:8px;padding:2px 9px;font-size:11px;font-weight:700;background:#F1F5F9;color:var(--mmut)}
+.b.ok{background:var(--acc);color:#fff}.b.mid{background:var(--warn);color:#fff}.b.no{background:var(--bad);color:#fff}.b.pri{background:var(--pri);color:#fff}
+.mk .prog{height:8px;border-radius:99px;background:var(--mline);overflow:hidden}.mk .prog i{display:block;height:100%;width:40%;background:var(--pri)}
+.phb{padding:16px 14px 8px;background:var(--mbg);flex:1;display:flex;flex-direction:column;gap:10px}
+.streak{background:linear-gradient(135deg,#10B981,#059669);color:#fff;padding:12px;border-radius:16px}
+.streak big{font-size:24px;font-weight:800;display:block;line-height:1.2}
+.mk .heat i{border:0;background:rgba(255,255,255,.25);border-radius:4px}.mk .heat i.f{background:rgba(255,255,255,.6)}.mk .heat i.f2{background:#fff}
+.hw{background:#fff;border:1px solid var(--mline);border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
+.mk .tabbar{display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--mline);padding:10px 0;font-size:11px;color:var(--mmut);font-weight:600}
+.mk .tabbar .on{color:var(--pri)}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw div{width:96px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#fff;font-size:12px}.sw i{display:block;height:36px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;background:#fff}th{background:#f3f3f3}
+@media print{h2{break-before:page}body{background:#fff}}
+</style>
+</head>
+<body><main>
+
+<h1>ClassLog (클래스로그)</h1>
+<p class="sub">학원 숙제·성취도 1-Tap 기록 서비스 · 서비스 개발 착수 전 기획 제출물 (제출 1~4)</p>
+<div class="box"><b>한 줄 정의</b>선생님은 수업 중 <b style="display:inline">1-Tap</b>으로 숙제·성취도를 기록하고, 학생은 <b style="display:inline">Streak(연속 달성 잔디)</b>로 동기부여를 얻는 학원 관리 앱.
+<br><small>사용자: 원장/선생님(태블릿·PC), 학생(모바일) · 멀티 테넌트(학원별 데이터 분리)</small></div>
+
+<!-- ============ 1. IA ============ -->
+<h2><span class="tag">제출 1</span>IA (Information Architecture)</h2>
+<p class="sub">역할별로 내비게이션을 분리: 선생님 = 좌측 사이드바, 학생 = 하단 탭바. 데이터는 학원 → 반 → 학생 계층.</p>
+
+<div class="grid g3">
+<div>
+<span class="n r">공통 (비로그인)</span>
+<ul class="tree">
+<li><span class="n">로그인</span></li>
+<li><span class="n">온보딩<em>역할 선택</em></span>
+ <ul><li><span class="n">학원 개설 신청<em>원장</em></span></li><li><span class="n">초대 코드 입력<em>선생/학생</em></span></li></ul></li>
+<li><span class="n">승인 대기</span></li>
+</ul>
+</div>
+<div>
+<span class="n r">선생님 / 원장</span> <small>(사이드바)</small>
+<ul class="tree">
+<li><span class="n t">대시보드<em>오늘 수업 · 수업 시작</em></span>
+ <ul><li><span class="n t">집중 모드<em>1-Tap 기록 팝업</em></span></li></ul></li>
+<li><span class="n t">반 관리</span>
+ <ul><li><span class="n">반 상세<em>학생 리스트</em></span>
+ <ul><li><span class="n">학생별 기록·성취도</span></li></ul></li></ul></li>
+<li><span class="n t">학생 관리<em>계정 생성·초대</em></span></li>
+<li><span class="n t">캘린더<em>수업·시험 일정</em></span></li>
+<li><span class="n t">공지사항<em>전체/반별</em></span></li>
+<li><span class="n t">설정<em>학원 정보·초대 코드·테마</em></span></li>
+<li><span class="n t">학원 승인<em>(운영자 admin)</em></span></li>
+</ul>
+</div>
+<div>
+<span class="n r">학생</span> <small>(하단 탭바)</small>
+<ul class="tree">
+<li><span class="n s">홈<em>오늘 숙제 · Streak 잔디</em></span></li>
+<li><span class="n s">캘린더<em>일정 조회</em></span></li>
+<li><span class="n s">공지사항</span></li>
+</ul>
+<p class="note" style="margin-top:12px">※ 성취도(상/중/하)는 학생에게 비노출.</p>
+</div>
+</div>
+
+<h3>권한 매트릭스</h3>
+<table><tr><th>기능</th><th>원장</th><th>선생님</th><th>학생</th></tr>
+<tr><td>반·학생 관리</td><td>●</td><td>● (담당 반)</td><td>–</td></tr>
+<tr><td>숙제/성취도 기록</td><td>●</td><td>●</td><td>–</td></tr>
+<tr><td>숙제 완료 여부·Streak 조회</td><td>●</td><td>●</td><td>● (본인)</td></tr>
+<tr><td>성취도(상/중/하) 조회</td><td>●</td><td>●</td><td>✕</td></tr>
+<tr><td>일정·공지 등록</td><td>●</td><td>●</td><td>–</td></tr>
+<tr><td>일정·공지 조회</td><td>●</td><td>●</td><td>●</td></tr></table>
+
+<!-- ============ 2. Userflow ============ -->
+<h2><span class="tag">제출 2</span>Userflow — 대표 기능: 수업 중 1-Tap 기록 → Streak 반영</h2>
+<p class="sub">대표 기능 = 집중 모드(선생님) + Streak(학생). 한 수업 사이클을 두 역할 레인으로 표현.</p>
+
+<div class="lane">선생님 (태블릿)</div>
+<div class="flow">
+<div class="st"><b>1</b>앱 실행 · 로그인</div><span class="ar">→</span>
+<div class="st"><b>2</b>대시보드에서 오늘 수업 확인</div><span class="ar">→</span>
+<div class="st"><b>3</b>[수업 시작] 탭</div><span class="ar">→</span>
+<div class="st"><b>4</b>집중 모드: 학생 명단 표시</div><span class="ar">→</span>
+<div class="st dec"><b>5 (반복)</b>학생별 숙제 상태 탭<br>완료 / 미흡 / 안함</div><span class="ar">→</span>
+<div class="st dec"><b>6 (반복)</b>성취도 탭 상 / 중 / 하<br><small>즉시 UI 반영(낙관적)</small></div><span class="ar">→</span>
+<div class="st"><b>7</b>다음 숙제 이동 · 팝업 닫기</div><span class="ar">→</span>
+<div class="st"><b>8</b>캘린더에 시험 일정, 공지 등록</div><span class="ar">→</span>
+<div class="st end"><b>종료</b>퇴근</div>
+</div>
+<p class="note" style="max-width:none">예외: 네트워크 불안정 → 화면은 먼저 변경, 백그라운드 동기화 / 실패 시 해당 행에 재시도 표시.</p>
+
+<div class="lane">학생 (모바일)</div>
+<div class="flow">
+<div class="st"><b>1</b>귀가 후 앱 실행</div><span class="ar">→</span>
+<div class="st"><b>2</b>홈: 오늘 숙제 '완료' 확인</div><span class="ar">→</span>
+<div class="st dec"><b>분기</b>오늘 숙제가 있는가?<br><small>없음 → "푹 쉬세요"</small></div><span class="ar">→</span>
+<div class="st"><b>3</b>Streak 잔디 +1 · 연속 일수 증가</div><span class="ar">→</span>
+<div class="st"><b>4</b>캘린더에서 내일 단원평가 확인</div><span class="ar">→</span>
+<div class="st end"><b>종료</b>동기부여 ↑ 내일도 방문</div>
+</div>
+
+<!-- ============ 3. Wireframe ============ -->
+<h2><span class="tag">제출 3</span>Wireframe — 주요 화면 2개</h2>
+<p class="sub">저해상도(회색 박스). 번호는 아래 설명과 대응.</p>
+
+<h3>화면 A. 선생님 · 집중 모드 (태블릿 가로)</h3>
+<div class="row wf">
+<div class="tab">
+ <div class="side"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+ <div class="pane">
+  <div style="display:flex;justify-content:space-between"><div class="bar w" style="height:16px"></div><div class="chip">① 닫기 ✕</div></div>
+  <div class="hd">② 중등 수학반 · 숙제: 3단원 p.42 ▸ ▸</div>
+  <div class="srow"><div class="nm">③ 학생 이름</div><span class="chip on">완료</span><span class="chip">미흡</span><span class="chip">안함</span>&nbsp;<span class="chip">상</span><span class="chip on">중</span><span class="chip">하</span></div>
+  <div class="srow"><div class="nm">학생 이름</div><span class="chip">완료</span><span class="chip on">미흡</span><span class="chip">안함</span>&nbsp;<span class="chip">상</span><span class="chip">중</span><span class="chip">하</span></div>
+  <div class="srow"><div class="nm">학생 이름</div><span class="chip">완료</span><span class="chip">미흡</span><span class="chip">안함</span>&nbsp;<span class="chip">상</span><span class="chip">중</span><span class="chip">하</span></div>
+  <div class="srow"><div class="nm">학생 이름</div><span class="chip">완료</span><span class="chip">미흡</span><span class="chip">안함</span>&nbsp;<span class="chip">상</span><span class="chip">중</span><span class="chip">하</span></div>
+  <div class="hd" style="margin-top:auto">④ 진행 12/18명 기록됨</div>
+ </div>
+</div>
+<ol class="note">
+<li><span class="pin">1</span>닫기: 언제든 종료, 입력값은 자동 저장</li>
+<li><span class="pin">2</span>반명·숙제 선택, ▸로 다음 숙제 이동</li>
+<li><span class="pin">3</span>행당 버튼 6개, 한 번 탭으로 저장(터치 영역 크게)</li>
+<li><span class="pin">4</span>진행률로 누락 학생 파악</li>
+</ol>
+</div>
+
+<h3>화면 B. 학생 · 홈 (모바일 세로)</h3>
+<div class="row wf">
+<div class="ph">
+ <div style="padding:12px;display:flex;flex-direction:column;gap:8px;flex:1">
+  <div class="bar w"></div>
+  <div class="hd">① 연속 N일</div>
+  <div class="heat">
+   <i class="f"></i><i class="f"></i><i class="f"></i><i></i><i class="f"></i><i class="f"></i><i class="f"></i>
+   <i class="f"></i><i class="f"></i><i></i><i class="f"></i><i class="f"></i><i></i><i></i>
+  </div>
+  <div class="bar" style="width:55%"></div>
+  <div class="srow"><div class="nm">② 3단원 p.42</div><span class="chip on">완료</span></div>
+  <div class="srow"><div class="nm">영어 단어 50개</div><span class="chip">대기</span></div>
+ </div>
+ <div class="tabbar" style="display:flex;justify-content:space-around;border-top:1.5px solid #94A3B8;padding:8px"><i style="width:28px;height:14px;background:#94A3B8;border-radius:4px"></i><i style="width:28px;height:14px;background:#CBD5E1;border-radius:4px"></i><i style="width:28px;height:14px;background:#CBD5E1;border-radius:4px"></i></div>
+</div>
+<ol class="note">
+<li><span class="pin">1</span>Streak 카드 + 잔디(최근 2주). 화면 최상단 = 핵심 보상</li>
+<li><span class="pin">2</span>오늘 숙제 리스트(상태만 표시, 성취도 숨김)</li>
+<li><span class="pin">3</span>하단 탭바: 홈 / 캘린더 / 공지</li>
+<li>빈 상태: "오늘은 등록된 숙제가 없어요! 푹 쉬세요"</li>
+</ol>
+</div>
+
+<!-- ============ 4. Mock-up ============ -->
+<h2><span class="tag">제출 4</span>Mock-up — 디자인 컨셉 적용</h2>
+<p class="sub">컨셉: <b>"차분한 신뢰 + 작은 성취의 기쁨"</b> — Indigo로 신뢰감, Emerald는 성취(완료·Streak)에만 사용. 둥근 모서리(rounded-xl), 넉넉한 여백, Pretendard.</p>
+
+<div class="sw">
+<div><i style="background:#4F46E5"></i>&nbsp;Primary<br>&nbsp;#4F46E5</div>
+<div><i style="background:#10B981"></i>&nbsp;Accent<br>&nbsp;#10B981</div>
+<div><i style="background:#F8FAFC"></i>&nbsp;BG light<br>&nbsp;#F8FAFC</div>
+<div><i style="background:#0F172A"></i>&nbsp;BG dark<br>&nbsp;#0F172A</div>
+<div><i style="background:#F59E0B"></i>&nbsp;미흡<br>&nbsp;#F59E0B</div>
+<div><i style="background:#EF4444"></i>&nbsp;안함<br>&nbsp;#EF4444</div>
+</div>
+
+<h3>화면 A. 집중 모드 (선생님, 태블릿)</h3>
+<div class="row mk" style="margin-top:8px">
+<div class="tab" style="border-color:#CBD5E1;box-shadow:0 8px 24px rgba(15,23,42,.12)">
+ <div class="side"><div class="lg">ClassLog</div><span>대시보드</span><span class="on">반 관리</span><span>학생 관리</span><span>캘린더</span><span>공지사항</span></div>
+ <div class="pane">
+  <div class="ttl"><div>중등 수학반 <small>· 수업 진행 중</small></div><span class="b">닫기 ✕</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><span class="b pri">◀ 3단원 p.42 ▶</span><span class="nm" style="color:var(--mut);font-weight:600">12 / 18명</span></div>
+  <div class="prog"><i style="width:66%"></i></div>
+  <div class="srow"><div class="nm">김하늘</div><span class="b ok">완료</span><span class="b">미흡</span><span class="b">안함</span>&nbsp;<span class="b pri">상</span><span class="b">중</span><span class="b">하</span></div>
+  <div class="srow"><div class="nm">박서준</div><span class="b">완료</span><span class="b mid">미흡</span><span class="b">안함</span>&nbsp;<span class="b">상</span><span class="b pri">중</span><span class="b">하</span></div>
+  <div class="srow"><div class="nm">이도윤</div><span class="b">완료</span><span class="b">미흡</span><span class="b no">안함</span>&nbsp;<span class="b">상</span><span class="b">중</span><span class="b pri">하</span></div>
+  <div class="srow"><div class="nm">최지우</div><span class="b">완료</span><span class="b">미흡</span><span class="b">안함</span>&nbsp;<span class="b">상</span><span class="b">중</span><span class="b">하</span></div>
+ </div>
+</div>
+
+<h3 style="width:100%">화면 B. 학생 홈 (모바일)</h3>
+<div class="ph" style="border-color:#CBD5E1;box-shadow:0 8px 24px rgba(15,23,42,.12)">
+ <div class="phb">
+  <div class="nm" style="font-size:15px">안녕, 하늘! </div>
+  <div class="streak"><small>연속 달성</small><big>12일</big>
+   <div class="heat" style="margin-top:8px">
+    <i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f2"></i>
+    <i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f2"></i><i></i>
+   </div></div>
+  <div class="nm" style="color:var(--mut);font-size:12px">오늘 숙제</div>
+  <div class="hw"><span class="nm">수학 3단원 p.42</span><span class="b ok">완료 ✓</span></div>
+  <div class="hw"><span class="nm">영어 단어 50개</span><span class="b">대기</span></div>
+ </div>
+ <div class="tabbar"><span class="on">홈</span><span>캘린더</span><span>공지</span></div>
+</div>
+</div>
+
+<h3>디자인 규칙 요약</h3>
+<table>
+<tr><th>항목</th><th>적용</th></tr>
+<tr><td>컬러 사용</td><td>Primary = 선택·버튼·내비 / Accent(초록) = 성취 신호(완료, Streak) 전용 / 경고색은 미흡·안함 상태에만</td></tr>
+<tr><td>터치</td><td>선생님 화면 버튼은 큼직하게, 행 간격 충분 — 걸으면서 한 손 탭 가능</td></tr>
+<tr><td>상태</td><td>스켈레톤 로딩, 친근한 빈 화면 문구, 낙관적 업데이트</td></tr>
+<tr><td>테마</td><td>라이트/다크(#F8FAFC / #0F172A), 반응형(태블릿 사이드바 ↔ 모바일 햄버거·탭바)</td></tr>
+</table>
+
+</main></body></html>

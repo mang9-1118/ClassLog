@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ClassLog 클래스 다이어그램 (AI 작성)</title>
+<style>
+body{margin:0;padding:24px 32px;background:#fff;color:#111;font-family:Pretendard,"Malgun Gothic",sans-serif}
+h1{font-size:20px;margin:0 0 4px}p{margin:0 0 16px;color:#555;font-size:13px}
+@page{size:A3 landscape;margin:10mm}
+</style>
+</head>
+<body>
+<h1>ClassLog 클래스 다이어그램 — AI 작성 (제출 2)</h1>
+<p>핵심 클래스 7개(Academy, Member, Class, Assignment, HomeworkCheck, Grade, Notice)와 관계. ◆ 구성, ◇ 집합, 다중성 1 / * 표기.</p>
+<pre class="mermaid">
+classDiagram
+direction TB
+
+class Academy {
+  -UUID id
+  -String name
+  +createClass(name) Class
+  +inviteMember(role) String
+}
+class Member {
+  -UUID id
+  -String name
+  -MemberRole role
+  +getStreak() int
+}
+class Class {
+  -UUID id
+  -String name
+  -String schedule
+  +addStudent(m) void
+}
+class Assignment {
+  -UUID id
+  -String title
+  -Date dueDate
+}
+class HomeworkCheck {
+  -HomeworkStatus status
+  -DateTime updatedAt
+  +mark(status) void
+}
+class Grade {
+  -Date date
+  -GradeLevel level
+  +record(level) void
+}
+class Notice {
+  -String title
+  -String body
+  -DateTime createdAt
+}
+class MemberRole {
+  &lt;&lt;enumeration&gt;&gt;
+  OWNER
+  TEACHER
+  STUDENT
+}
+class HomeworkStatus {
+  &lt;&lt;enumeration&gt;&gt;
+  DONE
+  PARTIAL
+  NONE
+}
+class GradeLevel {
+  &lt;&lt;enumeration&gt;&gt;
+  HIGH
+  MID
+  LOW
+}
+
+Academy "1" *-- "*" Member : 소속
+Academy "1" *-- "*" Class : 개설
+Academy "1" *-- "*" Notice : 게시
+Member "0..1" -- "*" Class : 담당 교사
+Member "*" -- "*" Class : 수강 학생
+Class "1" *-- "*" Assignment : 출제
+Class "1" *-- "*" Grade : 성취도
+Class "0..1" o-- "*" Notice : 반 공지
+Assignment "1" *-- "*" HomeworkCheck : 검사
+Member "1" -- "*" HomeworkCheck : 학생이 받음
+Member "1" -- "*" Grade : 학생이 받음
+Member ..> MemberRole
+HomeworkCheck ..> HomeworkStatus
+Grade ..> GradeLevel
+</pre>
+<p style="margin-top:16px">※ Member는 role(OWNER/TEACHER/STUDENT)로 원장·선생님·학생을 구분함. Grade(상/중/하)는 선생님·원장만 조회 가능하며 학생에게는 노출되지 않음. Streak은 저장하지 않고 HomeworkCheck에서 계산.</p>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:true,theme:"neutral",class:{useMaxWidth:true}});
+</script>
+</body>
+</html>

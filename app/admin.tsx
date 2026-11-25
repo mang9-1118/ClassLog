@@ -43,7 +43,7 @@ export default function AdminScreen() {
       </View>
       <ScrollView
         contentContainerClassName="gap-6 p-4"
-        refreshControl={<RefreshControl refreshing={academies.isRefetching} onRefresh={() => academies.refetch()} />}
+        refreshControl={<RefreshControl refreshing={academies.isRefetching} onRefresh={() => { academies.refetch(); }} />}
       >
         <View className="gap-3">
           <Text className="text-lg font-semibold">승인 대기 {pending.length}</Text>

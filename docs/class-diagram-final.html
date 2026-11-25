@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ClassLog 클래스 다이어그램 (최종)</title>
+<style>
+body{margin:0;padding:24px 32px;background:#fff;color:#111;font-family:Pretendard,"Malgun Gothic",sans-serif}
+h1{font-size:20px;margin:0 0 4px}p{margin:0 0 16px;color:#555;font-size:13px}
+@page{size:A3 landscape;margin:10mm}
+</style>
+</head>
+<body>
+<h1>ClassLog 클래스 다이어그램 — AI와 보완한 최종 (제출 3)</h1>
+<p>◆ 구성(전체가 사라지면 부분도 사라짐) · ◇ 집합 · 숫자는 다중성(1 = 하나, * = 여러 개)</p>
+<pre class="mermaid">
+classDiagram
+direction TB
+
+class 학원 {
+  -이름
+  +반개설()
+  +구성원초대()
+}
+class 구성원 {
+  -이름
+  -역할: 원장/선생/학생
+  +연속달성조회()
+}
+class 반 {
+  -이름
+  -요일
+  -시간
+  +학생추가()
+  +숙제등록()
+}
+class 공지 {
+  -제목
+  -내용
+  -작성일
+  +공지등록()
+}
+class 숙제 {
+  -이름
+  -분량
+  -제출일
+}
+class 숙제검사 {
+  -상태: 완료/미흡/안함
+  -날짜
+  +검사하기()
+}
+class 성취도 {
+  -등급: 상/중/하
+  -날짜
+  +기록하기()
+}
+
+학원 "1" *-- "*" 구성원 : 소속
+학원 "1" *-- "*" 반 : 개설
+학원 "1" *-- "*" 공지 : 게시
+반 "*" -- "*" 구성원 : 수강 학생
+구성원 "0..1" -- "*" 반 : 담당 선생
+반 "0..1" o-- "*" 공지 : 반 공지
+반 "1" *-- "*" 숙제 : 출제
+숙제 "1" *-- "*" 숙제검사 : 검사
+구성원 "1" -- "*" 숙제검사 : 학생이 받음
+반 "1" *-- "*" 성취도 : 기록
+구성원 "1" -- "*" 성취도 : 학생이 받음
+</pre>
+<p style="margin-top:16px">※ 성취도(상/중/하)는 선생님·원장만 볼 수 있고 학생에게는 보이지 않음.</p>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:true,theme:"neutral",class:{useMaxWidth:true}});
+</script>
+</body>
+</html>
