@@ -1,7 +1,7 @@
-import { useNetInfo } from '@react-native-community/netinfo'
 import { router, useLocalSearchParams } from 'expo-router'
 import { X } from 'lucide-react-native'
-import { useState } from 'react'
+import { onlineManager } from '@tanstack/react-query'
+import { useState, useSyncExternalStore } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { DatePickerDialog } from '@/components/DatePickerDialog'
@@ -244,8 +244,8 @@ function NextHomework({ classId, date, lesson }: { classId: string; date: string
 // 저장 대기 중인 기록 수와 오프라인 여부. 화면은 이미 바뀌었고 뒤에서 저장 중임을 알린다
 function SyncStatus() {
   const pending = usePendingRecords()
-  const { isConnected } = useNetInfo()
-  if (isConnected === false) return <Text className="px-2 text-sm font-medium text-amber-600">오프라인 · 기록 {pending}개 대기</Text>
+  const online = useSyncExternalStore(onlineManager.subscribe.bind(onlineManager), () => onlineManager.isOnline())
+  if (!online) return <Text className="px-2 text-sm font-medium text-amber-600">오프라인 · 기록 {pending}개 대기</Text>
   if (pending > 0) return <Text className="px-2 text-sm text-muted-foreground">저장 중…</Text>
   return null
 }

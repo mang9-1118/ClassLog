@@ -1,5 +1,4 @@
 import type { Session } from '@supabase/supabase-js'
-import { Alert } from 'react-native'
 import { create } from 'zustand'
 import type { Database } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
@@ -57,7 +56,7 @@ export const useSession = create<SessionState>()((set, get) => ({
     try {
       set({ ...(session ? await fetchProfile(session.user.id) : { member: null, isAdmin: false }), status: 'ready' })
     } catch {
-      Alert.alert('학원 정보를 불러오지 못했어요', '앱을 다시 열어 주세요.')
+      window.alert('학원 정보를 불러오지 못했어요. 페이지를 새로고침해 주세요.')
       set({ member: null, isAdmin: false, status: 'ready' })
     }
   },

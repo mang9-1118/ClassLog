@@ -3,28 +3,17 @@
     "name": "ClassLog",
     "slug": "classlog",
     "version": "1.0.0",
-    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "classlog",
     "userInterfaceStyle": "automatic",
     "assetBundlePatterns": [
       "**/*"
     ],
-    "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.classlog.app"
-    },
-    "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
-      },
-      "package": "com.classlog.app"
-    },
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "lang": "ko"
     },
     "plugins": [
       "expo-router",
